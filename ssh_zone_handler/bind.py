@@ -56,6 +56,7 @@ class BindCommand(SshZoneCommand):
 
         command = (
             "/usr/bin/named-compilezone",
+            "-j",
             "-f",
             "raw",
             "-o",

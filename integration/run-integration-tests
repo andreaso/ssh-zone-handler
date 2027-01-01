@@ -8,6 +8,8 @@ from typing import Final
 
 from integration_cases import TestCase, cases
 
+VM_NAME: Final[str] = "szh-named"
+
 
 class RunTests:
     def __init__(self) -> None:
@@ -15,20 +17,20 @@ class RunTests:
             Path(__file__).parent.parent / "devel/.dynamic/ssh_conf"
         )
 
-    def test(self, host: str, daemon: str, tc: TestCase) -> None:
+    def test(self, tc: TestCase) -> None:
         full_command = [
             "ssh",
             "-F",
             str(self.ssh_conf_path),
             "-l",
             "zones",
-            host,
+            VM_NAME,
             tc.command,
         ]
         full_command += tc.zones
 
-        chosen_stdout: str = tc.stdout.pick(daemon)
-        chosen_stderr: str = tc.stderr.pick(daemon)
+        expected_stdout: str = tc.stdout
+        expected_stderr: str = tc.stderr
 
         result = subprocess.run(full_command, capture_output=True, text=True)
 
@@ -39,15 +41,15 @@ class RunTests:
             print(f"Resulted return code: {result.returncode}")
             raise error
         try:
-            assert result.stderr == chosen_stderr
+            assert result.stderr == expected_stderr
         except AssertionError as error:
-            print(f"Expected standard error:  {chosen_stderr!r}")
+            print(f"Expected standard error:  {expected_stderr!r}")
             print(f"Resulted standard error:  {result.stderr!r}")
             raise error
         try:
-            assert result.stdout == chosen_stdout
+            assert result.stdout == expected_stdout
         except AssertionError as error:
-            print(f"Expected standard output:  {chosen_stdout!r}")
+            print(f"Expected standard output:  {expected_stdout!r}")
             print(f"Resulted standard output:  {result.stdout!r}")
             raise error
 
@@ -55,25 +57,12 @@ class RunTests:
 def main() -> None:
     rt = RunTests()
 
-    try:
-        daemon = sys.argv[1]
-    except IndexError:
-        print(f"Usage: {sys.argv[0]} DAEMON", file=sys.stderr)
-        sys.exit(1)
-
-    if daemon == "BIND9":
-        host = "szh-named"
-    elif daemon == "Knot":
-        host = "szh-knot"
-    else:
-        raise ValueError("Unsupported daemon")
-
-    print(f"* Testing {host} {daemon} host")
+    print(f"* Running test on {VM_NAME} host")
     tc: TestCase
     for tc in cases:
         print(f"** Test {tc.name}")
         try:
-            rt.test(host, daemon, tc)
+            rt.test(tc)
         except AssertionError:
             print(
                 "\nTest failed. Aborting.",

@@ -21,10 +21,6 @@ SERVICE_DEFAULTS: Final[dict[str, ServiceDefault]] = {
         "unit": "named.service",
         "user": "bind",
     },
-    "knot": {
-        "unit": "knot.service",
-        "user": "knot",
-    },
 }
 
 
@@ -35,7 +31,7 @@ class SystemConf(BaseModel, extra="forbid", frozen=True):
 
     journalctl_user: SystemUser
     login_user: SystemUser
-    server_type: Literal["bind", "knot"]
+    server_type: Literal["bind"]
     server_user: SystemUser = Field(default="", validate_default=True)
     systemd_unit: ServiceUnit = Field(default="", validate_default=True)
 

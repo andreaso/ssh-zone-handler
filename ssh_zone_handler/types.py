@@ -1,8 +1,8 @@
 """Custom types"""
 
-from typing import Annotated, Final, Literal, TypedDict
+from typing import Annotated, Final, TypedDict
 
-from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing_extensions import Self
 
 InternalUser = Annotated[str, Field(pattern=r"^[a-z][a-z0-9.@_-]*[a-z0-9]$")]
@@ -16,11 +16,9 @@ ServiceDefault = TypedDict("ServiceDefault", {"unit": ServiceUnit, "user": Syste
 
 SSHKey = Annotated[str, Field(pattern=r"^(ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNT|ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzOD|ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1Mj|sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb2|ssh-ed25519 AAAAC3NzaC1lZDI1NTE5|sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29t|ssh-rsa AAAAB3NzaC1yc2)[0-9A-Za-z+/]+[=]{0,3}(\s.*)?$")]  # fmt: skip
 
-SERVICE_DEFAULTS: Final[dict[str, ServiceDefault]] = {
-    "bind": {
-        "unit": "named.service",
-        "user": "bind",
-    },
+SERVICE_DEFAULTS: Final[ServiceDefault] = {
+    "unit": "named.service",
+    "user": "bind",
 }
 
 
@@ -31,29 +29,8 @@ class SystemConf(BaseModel, extra="forbid", frozen=True):
 
     journalctl_user: SystemUser
     login_user: SystemUser
-    server_type: Literal["bind"]
-    server_user: SystemUser = Field(default="", validate_default=True)
-    systemd_unit: ServiceUnit = Field(default="", validate_default=True)
-
-    @field_validator("server_user", mode="before")
-    @classmethod
-    def _default_user(cls, user: str, values: ValidationInfo) -> str:
-        if not user:
-            try:
-                user = SERVICE_DEFAULTS[values.data["server_type"]]["user"]
-            except KeyError:
-                user = "nobody"
-        return user
-
-    @field_validator("systemd_unit", mode="before")
-    @classmethod
-    def _default_unit(cls, systemd_unit: str, values: ValidationInfo) -> str:
-        if not systemd_unit:
-            try:
-                systemd_unit = SERVICE_DEFAULTS[values.data["server_type"]]["unit"]
-            except KeyError:
-                systemd_unit = "nonexistent.service"
-        return systemd_unit
+    server_user: SystemUser = SERVICE_DEFAULTS["user"]
+    systemd_unit: ServiceUnit = SERVICE_DEFAULTS["unit"]
 
 
 class UserConf(BaseModel, extra="forbid", frozen=True):

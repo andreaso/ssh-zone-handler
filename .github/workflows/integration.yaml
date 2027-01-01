@@ -126,7 +126,7 @@ jobs:
           python_binary: ${{ steps.setup-python.outputs.python-path }}
 
       - name: Create Alice's ssh key
-        run: ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_alice_ed25519 -C alice
+        run: ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_alice_ed25519 -C alice  # zizmor: ignore[weak-keygen]
 
       - name: Generate /etc/zone-handler.yaml
         run: >

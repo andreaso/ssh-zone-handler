@@ -34,7 +34,7 @@ jobs:
         run: pipx install poetry
 
       - name: Enable Python ${{ matrix.py_version }}
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.py_version }}
 
@@ -77,7 +77,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Secondary Linters
-        uses: andreaso/setup-secondary-linters@537e600c179acebb04008c58de2b20518ff54aa8 # v0.1
+        uses: andreaso/setup-secondary-linters@62a905725ef427318105bead9c74f9ec4e5a779a # v0.2
 
       - name: Lint GitHub Actions workflows
         run: actionlint

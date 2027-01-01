@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from ssh_zone_handler.bind import BindCommand
+from ssh_zone_handler.base import SshZoneCommand
 from ssh_zone_handler.cli import (
     ConfigFileError,
     _read_config,
@@ -169,12 +169,12 @@ def test_bind_log_filtering():
 
     zones = ["example.net"]
     filtered = []
-    for line in BindCommand._filter_logs(log_lines, zones):
+    for line in SshZoneCommand._filter_logs(log_lines, zones):
         filtered.append(line)
     assert filtered == filtered_data_net.split("\n")
 
     zones = ["example.com", "example.net"]
     filtered = []
-    for line in BindCommand._filter_logs(log_lines, zones):
+    for line in SshZoneCommand._filter_logs(log_lines, zones):
         filtered.append(line)
     assert filtered == filtered_data_com_net.split("\n")

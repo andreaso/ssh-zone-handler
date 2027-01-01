@@ -10,8 +10,8 @@ from typing import Final, Literal
 import yaml
 from pydantic import ValidationError
 
-from .base import InvokeError, SshZoneAuthorizedKeys
-from .bind import BindCommand, BindSudoers
+from .base import InvokeError, SshZoneAuthorizedKeys, SshZoneCommand
+from .bind import BindSudoers
 from .static import LOGCONF
 from .types import ZoneHandlerConf
 
@@ -142,11 +142,7 @@ def wrapper(config_file: Path = CONFIG_FILE) -> None:
     except KeyError:
         pass
 
-    szh_command: BindCommand
-    if config.system.server_type == "bind":
-        szh_command = BindCommand(config)
-    else:
-        _error_out("Unsupported server configured")
+    szh_command = SshZoneCommand(config)
 
     try:
         szh_command.invoke(ssh_command, username)

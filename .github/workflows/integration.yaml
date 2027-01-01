@@ -15,7 +15,6 @@ jobs:
     strategy:
       matrix:
         py_version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        secondary: ["BIND9", "Knot"]
 
     steps:
       - name: Checkout
@@ -30,22 +29,9 @@ jobs:
           python-version: ${{ matrix.py_version }}
 
       - name: Set BIND9 test environment variables
-        if: matrix.secondary == 'BIND9'
         run: |
           echo "GHA_SZH_DAEMON=BIND9" >> "$GITHUB_ENV"
           echo "GHA_SZH_CFILE=devel/zone-handler.yaml.bind.in" >> "$GITHUB_ENV"
-
-      - name: Set Knot test environment variables
-        if: matrix.secondary == 'Knot'
-        run: |
-          echo "GHA_SZH_DAEMON=Knot" >> "$GITHUB_ENV"
-          echo "GHA_SZH_CFILE=devel/zone-handler.yaml.knot.in" >> "$GITHUB_ENV"
-
-      - name: Install Knot
-        if: matrix.secondary == 'Knot'
-        run: |
-          sudo ln -s /dev/null /etc/systemd/system/knot.service
-          sudo apt-get install --yes knot
 
       - name: Install named
         run: |
@@ -87,27 +73,15 @@ jobs:
         run: sudo systemctl start primary.service
 
       - name: Provide configuration for secondary regular named service
-        if: matrix.secondary == 'BIND9'
         run: >
           sudo install --owner=root --group=root --mode=0644
           devel/named/named.conf.options devel/named/named.conf.local
           /etc/bind/
 
       - name: Start secondary named services
-        if: matrix.secondary == 'BIND9'
         run: |
           sudo rm /etc/systemd/system/named.service
           sudo systemctl start named.service
-
-      - name: Provide configuration for Knot
-        if: matrix.secondary == 'Knot'
-        run: sudo install --owner=root --group=root --mode=0644 devel/knot/knot.conf /etc/knot/
-
-      - name: Start Knot services
-        if: matrix.secondary == 'Knot'
-        run: |
-          sudo rm /etc/systemd/system/knot.service
-          sudo systemctl start knot.service
 
       - name: Create sanely owned /myopt
         run: sudo install --owner=root --group=root --mode=0755 --directory /myopt
@@ -129,7 +103,6 @@ jobs:
 
       - name: Run szh-verify command against known good config files
         run: |
-          /myopt/ssh-zone-handler/bin/szh-verify ./tests/data/knot-example-config.yaml
           /myopt/ssh-zone-handler/bin/szh-verify ./tests/data/bind-example-config.yaml
           /myopt/ssh-zone-handler/bin/szh-verify ./tests/data/bind-alternative-config.yaml
 

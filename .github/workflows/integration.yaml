@@ -28,11 +28,6 @@ jobs:
         with:
           python-version: ${{ matrix.py_version }}
 
-      - name: Set BIND9 test environment variables
-        run: |
-          echo "GHA_SZH_DAEMON=BIND9" >> "$GITHUB_ENV"
-          echo "GHA_SZH_CFILE=devel/zone-handler.yaml.bind.in" >> "$GITHUB_ENV"
-
       - name: Install named
         run: |
           sudo ln -s /dev/null /etc/systemd/system/named.service
@@ -98,7 +93,7 @@ jobs:
 
       - name: Generate /etc/zone-handler.yaml
         run: >
-          sed -e "s#__ALICE_SSH_KEY__#$(cat ~/.ssh/id_alice_ed25519.pub)#" < "$GHA_SZH_CFILE"
+          sed -e "s#__ALICE_SSH_KEY__#$(cat ~/.ssh/id_alice_ed25519.pub)#" < "devel/zone-handler.yaml.bind.in"
           | sudo install --owner=root --group=root --mode=0644 --no-target-directory /dev/stdin /etc/zone-handler.yaml
 
       - name: Run szh-verify command against known good config files
@@ -144,4 +139,4 @@ jobs:
         run: |
           mkdir ./devel/.dynamic
           cp ./devel/gha_alice_ssh_conf ./devel/.dynamic/ssh_conf
-          /usr/bin/python3 ./integration/run-integration-tests "$GHA_SZH_DAEMON"
+          /usr/bin/python3 ./integration/run-integration-tests

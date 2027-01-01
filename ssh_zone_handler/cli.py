@@ -10,8 +10,7 @@ from typing import Final, Literal
 import yaml
 from pydantic import ValidationError
 
-from .base import InvokeError, SshZoneAuthorizedKeys, SshZoneCommand
-from .bind import BindSudoers
+from .base import InvokeError, SshZoneAuthorizedKeys, SshZoneCommand, SshZoneSudoers
 from .static import LOGCONF
 from .types import ZoneHandlerConf
 
@@ -108,11 +107,7 @@ def sudoers(config_file: Path = CONFIG_FILE) -> None:
     except ConfigFileError as cfe:
         _error_out(str(cfe))
 
-    szh_sudoers: BindSudoers
-    if config.system.server_type == "bind":
-        szh_sudoers = BindSudoers(config)
-    else:
-        _error_out("Unsupported server configured")
+    szh_sudoers = SshZoneSudoers(config)
     szh_sudoers.generate()
 
 

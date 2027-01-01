@@ -58,7 +58,14 @@ class SshZoneSudoers(SshZoneHandler):
         return [rule]
 
     def _server_command_rules(self) -> list[str]:
-        raise NotImplementedError("Gets defined in each daemon specific subclass")
+        rules: list[str] = []
+        for cmd in ["retransfer", "zonestatus"]:
+            rule = (
+                f"{self.login_user}\tALL=({self.service_user}) NOPASSWD: "
+                + f"/usr/sbin/rndc {cmd} *"
+            )
+            rules.append(rule)
+        return rules
 
     def generate(self) -> None:
         """Outputs all the needed sudoers rules."""

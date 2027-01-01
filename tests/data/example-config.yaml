@@ -3,7 +3,6 @@
 system:
   journalctl_user: szh-logviewer
   login_user: zones
-  server_type: bind
 users:
   alice:
     ssh_keys:

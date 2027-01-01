@@ -1,6 +1,7 @@
 """Base classes"""
 
 import logging
+import re
 import sys
 from collections.abc import Iterator, Sequence
 from pathlib import Path
@@ -57,7 +58,14 @@ class SshZoneSudoers(SshZoneHandler):
         return [rule]
 
     def _server_command_rules(self) -> list[str]:
-        raise NotImplementedError("Gets defined in each daemon specific subclass")
+        rules: list[str] = []
+        for cmd in ["retransfer", "zonestatus"]:
+            rule = (
+                f"{self.login_user}\tALL=({self.service_user}) NOPASSWD: "
+                + f"/usr/sbin/rndc {cmd} *"
+            )
+            rules.append(rule)
+        return rules
 
     def generate(self) -> None:
         """Outputs all the needed sudoers rules."""
@@ -79,6 +87,9 @@ class SshZoneCommand(SshZoneHandler):
         self.sudo_prefix: Final[tuple[str, str]] = (
             "/usr/bin/sudo",
             f"--user={self.service_user}",
+        )
+        self.rndc_prefix: Final[tuple[str, ...]] = self.sudo_prefix + (
+            "/usr/sbin/rndc",
         )
 
     @staticmethod
@@ -124,7 +135,16 @@ class SshZoneCommand(SshZoneHandler):
 
     @staticmethod
     def _filter_logs(log_lines: list[str], zones: list[str]) -> Iterator[str]:
-        raise NotImplementedError("Gets defined in each daemon specific subclass")
+        for line in log_lines:
+            for zone in zones:
+                if (
+                    f"zone {zone}/IN" in line
+                    or f"'retransfer {zone}'" in line
+                    or f"'{zone}/AXFR/IN'" in line
+                    or f"'{zone}/IN'" in line
+                    or f"'{zone}'" in line
+                ):
+                    yield line
 
     def __logs(self, zones: list[str]) -> None:
         zones_str = ", ".join(zones)
@@ -138,11 +158,50 @@ class SshZoneCommand(SshZoneHandler):
         for line in self._filter_logs(log_lines, zones):
             print(line)
 
+    def __lookup(self, zone: str, failure: str) -> str | None:
+        zone_file: str | None = None
+        command = self.rndc_prefix + ("zonestatus", zone)
+
+        result: CompletedProcess[str] = self._runner(command, failure)
+
+        pattern = re.compile(r"^([^:]+): (.+)$")
+        for line in result.stdout.split("\n"):
+            matched = pattern.match(line)
+            if matched and matched.group(1) == "files":
+                zone_file = matched.group(2)
+                break
+
+        return zone_file
+
     def _dump(self, zone: str) -> None:
-        raise NotImplementedError("Gets defined in each daemon specific subclass")
+        lookup_failure = f'Failed to lookup zone file for zone "{zone}"'
+        zone_file: str | None = self.__lookup(zone, lookup_failure)
+        if not zone_file:
+            raise InvokeError(lookup_failure)
+
+        command = (
+            "/usr/bin/named-compilezone",
+            "-j",
+            "-f",
+            "raw",
+            "-o",
+            "-",
+            zone,
+            zone_file,
+        )
+
+        run_failure = f'Failed to dump content of zone "{zone}"'
+        result: CompletedProcess[str] = self._runner(command, run_failure)
+        zone_content = result.stdout.rstrip()
+
+        print(zone_content)
 
     def _retransfer(self, zone: str) -> None:
-        raise NotImplementedError("Gets defined in each daemon specific subclass")
+        failure = f'Failed to trigger retransfer of zone "{zone}"'
+        command = self.rndc_prefix + ("retransfer", zone)
+
+        self._runner(command, failure)
+        print(f'Triggering retransfer of zone "{zone}"')
 
     def invoke(self, ssh_command: str, username: str) -> None:
         """

@@ -1,6 +1,6 @@
 # SSH Zone Handler
 
-* You run your own DNS server(s), providing Secondary DNS to others?
+* You run your own BIND DNS server(s), providing Secondary DNS to others?
 * You want to provide your DNS tenants with a bit of debugging self-service?
 * You like SSH, but you don't want to grant people not-you full shell access?
 
@@ -64,9 +64,7 @@ adduser --comment "SSH Zone Handler shared login user" --disabled-password  zone
 
 ### Create configuration
 
-Create `/etc/zone-handler.yaml` based on either
-[zone-handler.yaml.bind.example][2] or
-[zone-handler.yaml.knot.example][3].
+Create `/etc/zone-handler.yaml` based on [zone-handler.yaml.example][2].
 
 
 ### Install application
@@ -99,9 +97,7 @@ Match User zones
 ## Known limitations
 
 * Might be Debian/Ubuntu distro specific
-* Currently only supports BIND 9 and Knot
 
 
 [1]: https://documentation.ubuntu.com/multipass/
-[2]: https://github.com/andreaso/ssh-zone-handler/blob/main/zone-handler.yaml.bind.example
-[3]: https://github.com/andreaso/ssh-zone-handler/blob/main/zone-handler.yaml.knot.example
+[2]: https://github.com/andreaso/ssh-zone-handler/blob/main/zone-handler.yaml.example

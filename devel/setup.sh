@@ -23,7 +23,7 @@ install --owner=root --group=root --mode=0644 --no-target-directory /mp/devel/ex
 install --owner=root --group=root --mode=0644 /mp/devel/primary/named.conf /mp/devel/primary/named.conf.options /mp/devel/primary/named.conf.local /etc/primary/
 install --owner=root --group=root --mode=0644 /mp/devel/primary/primary.service /etc/systemd/system/
 
-install --owner=root --group=root --mode=0644 /mp/devel/named/named.conf.options /mp/devel/named/named.conf.local /etc/bind/
+install --owner=root --group=root --mode=0644 /mp/devel/secondary/named.conf.options /mp/devel/secondary/named.conf.local /etc/bind/
 
 rm /etc/systemd/system/named.service
 systemctl enable --now primary.service named.service
@@ -35,7 +35,7 @@ adduser --quiet --comment "Zone Handler" --disabled-password --shell /bin/dash z
 adduser --quiet --system --ingroup systemd-journal szh-logviewer
 adduser --quiet --system szh-sshdcmd
 
-sed -e "s#__ALICE_SSH_KEY__#$(cat /mp/devel/.dynamic/id_alice_ed25519.pub)#" < /mp/devel/zone-handler.yaml.bind.in \
+sed -e "s#__ALICE_SSH_KEY__#$(cat /mp/devel/.dynamic/id_alice_ed25519.pub)#" < /mp/devel/zone-handler.yaml.in \
     | install --owner=root --group=root --mode=0644 --no-target-directory /dev/stdin /etc/zone-handler.yaml
 
 /opt/ssh-zone-handler/bin/szh-sudoers | EDITOR="tee" visudo -f /etc/sudoers.d/zone-handler

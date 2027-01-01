@@ -1,5 +1,5 @@
 
-Host szh-named szh-knot
+Host szh-named
      Hostname 127.0.0.1
      User zones
      IdentitiesOnly yes

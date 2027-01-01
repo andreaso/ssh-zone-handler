@@ -10,9 +10,7 @@ from typing import Final, Literal
 import yaml
 from pydantic import ValidationError
 
-from .base import InvokeError, SshZoneAuthorizedKeys
-from .bind import BindCommand, BindSudoers
-from .knot import KnotCommand, KnotSudoers
+from .base import InvokeError, SshZoneAuthorizedKeys, SshZoneCommand, SshZoneSudoers
 from .static import LOGCONF
 from .types import ZoneHandlerConf
 
@@ -109,13 +107,7 @@ def sudoers(config_file: Path = CONFIG_FILE) -> None:
     except ConfigFileError as cfe:
         _error_out(str(cfe))
 
-    szh_sudoers: BindSudoers | KnotSudoers
-    if config.system.server_type == "bind":
-        szh_sudoers = BindSudoers(config)
-    elif config.system.server_type == "knot":
-        szh_sudoers = KnotSudoers(config)
-    else:
-        _error_out("Unsupported server configured")
+    szh_sudoers = SshZoneSudoers(config)
     szh_sudoers.generate()
 
 
@@ -145,13 +137,7 @@ def wrapper(config_file: Path = CONFIG_FILE) -> None:
     except KeyError:
         pass
 
-    szh_command: BindCommand | KnotCommand
-    if config.system.server_type == "bind":
-        szh_command = BindCommand(config)
-    elif config.system.server_type == "knot":
-        szh_command = KnotCommand(config)
-    else:
-        _error_out("Unsupported server configured")
+    szh_command = SshZoneCommand(config)
 
     try:
         szh_command.invoke(ssh_command, username)

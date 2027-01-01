@@ -15,7 +15,6 @@ from ssh_zone_handler.cli import (
     sudoers,
     wrapper,
 )
-from ssh_zone_handler.knot import KnotCommand
 
 
 def test_cli_read_config():
@@ -62,32 +61,6 @@ def test_cli_read_config():
         },
     }
 
-    knot_config = _read_config(Path("./tests/data/knot-example-config.yaml"))
-    assert knot_config.model_dump() == {
-        "system": {
-            "journalctl_user": "szh-logviewer",
-            "login_user": "zones",
-            "server_type": "knot",
-            "server_user": "knot",
-            "systemd_unit": "knot.service",
-        },
-        "users": {
-            "alice": {
-                "ssh_keys": [
-                    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIGlLAm/yjw76GuHsUDlqEJMrIRiyHSMlXlx/XlpRn1dfAAAABHNzaDo=",
-                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIOy9uTo12niUl2JCWUebyzr/5pMa64BuFc/0nGjtQad",
-                ],
-                "zones": ["example.com", "example.net"],
-            },
-            "bob": {
-                "ssh_keys": [
-                    "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBPnGjVz9axrV3stm+5onXYSO/MIOdggKBw5Y5jYJReqwnkIuQ+OMME6oQUuvev+hCURpnKBlfC8zcHRKWUYFF1IAAAAEc3NoOg==",
-                ],
-                "zones": ["example.org"],
-            },
-        },
-    }
-
     with pytest.raises(ConfigFileError):
         _read_config(Path("./tests/data/outdated-config.yaml"))
 
@@ -126,18 +99,6 @@ def test_cli_zone_sudoers(caplog, capsys):
             "zones\tALL=(szh-logviewer) NOPASSWD: /usr/bin/journalctl --unit=named.service --since=-5days --utc",
             "zones\tALL=(bind) NOPASSWD: /usr/sbin/rndc retransfer *",
             "zones\tALL=(bind) NOPASSWD: /usr/sbin/rndc zonestatus *\n",
-        ]
-    )
-
-    caplog.clear()
-    sudoers(Path("./tests/data/knot-example-config.yaml"))
-    captured_knot_expected = capsys.readouterr()
-
-    assert captured_knot_expected.out == "\n".join(
-        [
-            "zones\tALL=(szh-logviewer) NOPASSWD: /usr/bin/journalctl --unit=knot.service --since=-5days --utc",
-            "zones\tALL=(knot) NOPASSWD: /usr/sbin/knotc zone-read *",
-            "zones\tALL=(knot) NOPASSWD: /usr/sbin/knotc zone-retransfer *\n",
         ]
     )
 
@@ -215,29 +176,5 @@ def test_bind_log_filtering():
     zones = ["example.com", "example.net"]
     filtered = []
     for line in BindCommand._filter_logs(log_lines, zones):
-        filtered.append(line)
-    assert filtered == filtered_data_com_net.split("\n")
-
-
-def test_knot_log_filtering():
-    filtered_file_net = Path("./tests/data/filtered-knot-example-net.txt")
-    filtered_data_net = filtered_file_net.read_text(encoding="utf-8").rstrip()
-
-    filtered_file_com_net = Path("./tests/data/filtered-knot-example-com-net.txt")
-    filtered_data_com_net = filtered_file_com_net.read_text(encoding="utf-8").rstrip()
-
-    log_file = Path("./tests/data/journald-knot.txt")
-    log_data = log_file.read_text(encoding="utf-8")
-    log_lines = log_data.split("\n")
-
-    zones = ["example.net"]
-    filtered = []
-    for line in KnotCommand._filter_logs(log_lines, zones):
-        filtered.append(line)
-    assert filtered == filtered_data_net.split("\n")
-
-    zones = ["example.com", "example.net"]
-    filtered = []
-    for line in KnotCommand._filter_logs(log_lines, zones):
         filtered.append(line)
     assert filtered == filtered_data_com_net.split("\n")

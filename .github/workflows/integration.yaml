@@ -98,8 +98,8 @@ jobs:
 
       - name: Run szh-verify command against known good config files
         run: |
-          /myopt/ssh-zone-handler/bin/szh-verify ./tests/data/bind-example-config.yaml
-          /myopt/ssh-zone-handler/bin/szh-verify ./tests/data/bind-alternative-config.yaml
+          /myopt/ssh-zone-handler/bin/szh-verify ./tests/data/example-config.yaml
+          /myopt/ssh-zone-handler/bin/szh-verify ./tests/data/alternative-config.yaml
 
       - name: Run szh-verify command against non-existing config file
         run: |

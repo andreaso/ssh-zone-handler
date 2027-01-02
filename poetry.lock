@@ -308,7 +308,10 @@ ast-serialize = ">=0.13.1,<1.0.0"
 librt = {version = ">=0.17.0", markers = "platform_python_implementation != \"PyPy\""}
 mypy_extensions = ">=1.2.0"
 pathspec = ">=1.0.0"
-typing_extensions = {version = ">=4.6.0", markers = "python_version < \"3.15\""}
+typing_extensions = [
+    {version = ">=4.6.0", markers = "python_version < \"3.15\""},
+    {version = ">=4.14.0", markers = "python_version >= \"3.15\""},
+]
 
 [package.extras]
 dmypy = ["psutil (>=4.0)"]
@@ -757,5 +760,5 @@ typing-extensions = ">=4.12.0"
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.11, <3.15"
-content-hash = "e3f1d9b64be446299059db7f87266fe2c639df2eaa4fe3672d332044b677ee7b"
+python-versions = ">=3.11, <3.16"
+content-hash = "9c270b4f2cab88216af5e216eaacfb9ed67dcc5a0ba8c3bf6e261a5616e8466f"

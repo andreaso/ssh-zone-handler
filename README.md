@@ -1,6 +1,6 @@
 # SSH Zone Handler
 
-* You run your own DNS server(s), providing Secondary DNS to others?
+* You run your own BIND DNS server(s), providing Secondary DNS to others?
 * You want to provide your DNS tenants with a bit of debugging self-service?
 * You like SSH, but you don't want to grant people not-you full shell access?
 
@@ -97,7 +97,6 @@ Match User zones
 ## Known limitations
 
 * Might be Debian/Ubuntu distro specific
-* Currently only supports BIND 9 and Knot
 
 
 [1]: https://documentation.ubuntu.com/multipass/

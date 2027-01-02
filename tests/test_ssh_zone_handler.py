@@ -31,6 +31,7 @@ def test_cli_read_config():
             "alice": {
                 "ssh_keys": [
                     "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIGlLAm/yjw76GuHsUDlqEJMrIRiyHSMlXlx/XlpRn1dfAAAABHNzaDo=",
+                    "sk-ecdsa-sha2-nistp384@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAzODRAb3BlbnNzaC5jb20AAAAIbmlzdHAzODQAAABhBP/6iyvcPyy2qP82CFHZErfbDInv2KI86qUGI4jBg8OFpOmyoaSeO0Y1+eI3bF0UdBkYsljamw905qr09eQc0Shze/A43CIM5XDGIGXIWEyzxpGk9DpNt5sozLKz0R5KMQAAAAtzc2g6dGVzdDEwNw==",
                     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIOy9uTo12niUl2JCWUebyzr/5pMa64BuFc/0nGjtQad",
                 ],
                 "zones": ["example.com", "example.net"],
@@ -74,6 +75,7 @@ def test_cli_zone_ssh_keys(caplog, capsys):
     assert captured_expected.out == "\n".join(
         [
             f'command="{wrapper} alice",restrict sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIGlLAm/yjw76GuHsUDlqEJMrIRiyHSMlXlx/XlpRn1dfAAAABHNzaDo=',
+            f'command="{wrapper} alice",restrict sk-ecdsa-sha2-nistp384@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAzODRAb3BlbnNzaC5jb20AAAAIbmlzdHAzODQAAABhBP/6iyvcPyy2qP82CFHZErfbDInv2KI86qUGI4jBg8OFpOmyoaSeO0Y1+eI3bF0UdBkYsljamw905qr09eQc0Shze/A43CIM5XDGIGXIWEyzxpGk9DpNt5sozLKz0R5KMQAAAAtzc2g6dGVzdDEwNw==',
             f'command="{wrapper} alice",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIOy9uTo12niUl2JCWUebyzr/5pMa64BuFc/0nGjtQad',
             f'command="{wrapper} bob",restrict sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBPnGjVz9axrV3stm+5onXYSO/MIOdggKBw5Y5jYJReqwnkIuQ+OMME6oQUuvev+hCURpnKBlfC8zcHRKWUYFF1IAAAAEc3NoOg==\n',
         ]

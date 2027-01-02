@@ -1,9 +1,8 @@
 """Custom types"""
 
-from typing import Annotated, Final, TypedDict
+from typing import Annotated, Final, Self, TypedDict
 
 from pydantic import BaseModel, Field, field_validator, model_validator
-from typing_extensions import Self
 
 InternalUser = Annotated[str, Field(pattern=r"^[a-z][a-z0-9.@_-]*[a-z0-9]$")]
 SystemUser = Annotated[str, Field(pattern=r"^[a-z_][a-z0-9_-]*[a-z0-9]$")]

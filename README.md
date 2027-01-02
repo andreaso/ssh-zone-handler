@@ -64,9 +64,7 @@ adduser --comment "SSH Zone Handler shared login user" --disabled-password  zone
 
 ### Create configuration
 
-Create `/etc/zone-handler.yaml` based on either
-[zone-handler.yaml.bind.example][2] or
-[zone-handler.yaml.knot.example][3].
+Create `/etc/zone-handler.yaml` based on [zone-handler.yaml.example][2].
 
 
 ### Install application
@@ -103,5 +101,4 @@ Match User zones
 
 
 [1]: https://documentation.ubuntu.com/multipass/
-[2]: https://github.com/andreaso/ssh-zone-handler/blob/main/zone-handler.yaml.bind.example
-[3]: https://github.com/andreaso/ssh-zone-handler/blob/main/zone-handler.yaml.knot.example
+[2]: https://github.com/andreaso/ssh-zone-handler/blob/main/zone-handler.yaml.example

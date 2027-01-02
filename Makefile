@@ -15,7 +15,7 @@ vm-create: devel/.dynamic
 	multipass info --format=json > ./devel/.dynamic/multipass_info.json
 	./devel/output-ssh-conf > ./devel/.dynamic/ssh_conf
 	ssh-keygen -q -t ed25519 -N '' -f "./devel/.dynamic/id_alice_ed25519" -C alice
-	multipass exec szh-named -- sudo bash /mp/devel/setup.named.sh
+	multipass exec szh-named -- sudo bash /mp/devel/setup.sh
 
 vm-boot:
 	multipass start szh-named

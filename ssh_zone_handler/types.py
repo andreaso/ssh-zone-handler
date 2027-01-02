@@ -29,6 +29,7 @@ class SystemConf(BaseModel, extra="forbid", frozen=True):
 
     journalctl_user: SystemUser
     login_user: SystemUser
+    server_type: Annotated[str, Field(deprecated=True, default="bind")]
     server_user: SystemUser = SERVICE_DEFAULTS["user"]
     systemd_unit: ServiceUnit = SERVICE_DEFAULTS["unit"]
 

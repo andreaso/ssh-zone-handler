@@ -23,6 +23,7 @@ def test_cli_read_config():
         "system": {
             "journalctl_user": "szh-logviewer",
             "login_user": "zones",
+            "server_type": "bind",
             "server_user": "bind",
             "systemd_unit": "named.service",
         },
@@ -48,6 +49,7 @@ def test_cli_read_config():
         "system": {
             "journalctl_user": "odin",
             "login_user": "zones",
+            "server_type": "bind",
             "server_user": "named",
             "systemd_unit": "bind9.service",
         },
@@ -105,7 +107,7 @@ def test_cli_zone_sudoers(caplog, capsys):
         sudoers(Path("./tests/data/outdated-config.yaml"))
     captured_outdated = caplog.text
     assert (
-        "Invalid server side config file\n\n6 validation errors for ZoneHandlerConf"
+        "Invalid server side config file\n\n5 validation errors for ZoneHandlerConf"
         in captured_outdated
     )
 

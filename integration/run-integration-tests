@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ruff: noqa: PLW1510, S101
+# ruff: noqa: PLW1510
 
 import subprocess
 import sys
@@ -36,22 +36,22 @@ class RunTests:
 
         try:
             assert result.returncode == tc.rc
-        except AssertionError as error:
+        except AssertionError:
             print(f"Expected return code: {tc.rc}")
             print(f"Resulted return code: {result.returncode}")
-            raise error
+            raise
         try:
             assert result.stderr == expected_stderr
-        except AssertionError as error:
+        except AssertionError:
             print(f"Expected standard error:  {expected_stderr!r}")
             print(f"Resulted standard error:  {result.stderr!r}")
-            raise error
+            raise
         try:
             assert result.stdout == expected_stdout
-        except AssertionError as error:
+        except AssertionError:
             print(f"Expected standard output:  {expected_stdout!r}")
             print(f"Resulted standard output:  {result.stdout!r}")
-            raise error
+            raise
 
 
 def main() -> None:

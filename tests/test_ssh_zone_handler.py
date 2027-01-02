@@ -1,4 +1,4 @@
-# ruff: noqa: ANN001, ANN201, S101
+# ruff: noqa: FLY002
 """Testing top level functionality"""
 
 import os
@@ -168,9 +168,7 @@ def test_bind_log_filtering():
     log_lines = log_data.split("\n")
 
     zones = ["example.net"]
-    filtered = []
-    for line in SshZoneCommand._filter_logs(log_lines, zones):
-        filtered.append(line)
+    filtered = list(SshZoneCommand._filter_logs(log_lines, zones))
     assert filtered == filtered_data_net.split("\n")
 
     zones = ["example.com", "example.net"]
